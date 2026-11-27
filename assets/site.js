@@ -9,9 +9,11 @@
   var risers = document.querySelectorAll('[data-rise]');
   risers.forEach(function (el, i) { el.style.setProperty('--i', Math.min(i, 12)); });
 
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () { root.classList.add('ready'); });
-  });
+  // Start the entrances on the next frame, or after a short timer if frames
+  // are being held back (a background tab, a view transition).
+  var go = function () { root.classList.add('ready'); };
+  requestAnimationFrame(function () { requestAnimationFrame(go); });
+  setTimeout(go, 120);
 
   // Gliding scroll (Lenis), only when motion is welcome and a fine pointer
   // is in use; touch devices already scroll with momentum.

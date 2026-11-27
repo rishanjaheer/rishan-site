@@ -187,6 +187,9 @@
   if (typeof document !== 'undefined') {
     document.documentElement.classList.add('js');
     apply();
+    // Colours cross-fade only once the page is up, so a first visit at night
+    // never flashes the fallback palette.
+    setTimeout(function () { document.documentElement.classList.add('ticking'); }, 400);
     document.addEventListener('DOMContentLoaded', apply);
     setInterval(apply, 20000);
   }

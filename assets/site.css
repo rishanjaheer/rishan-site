@@ -32,13 +32,15 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --colour-fade: 4s;
 
+  color-scheme: light;
+  background: var(--ground);
+}
+:root.ticking {
   transition:
     --ground var(--colour-fade) linear,
     --ink var(--colour-fade) linear,
     --muted var(--colour-fade) linear,
     --accent var(--colour-fade) linear;
-  color-scheme: light;
-  background: var(--ground);
 }
 
 @view-transition { navigation: auto; }
