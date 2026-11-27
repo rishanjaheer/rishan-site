@@ -1,0 +1,22 @@
+{
+  "name": "rishan-site",
+  "version": "1.0.0",
+  "description": "Rishan Jaheer's personal site. A few quiet pages of text whose colour follows the time of day in Atlanta.",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rishanjaheer/rishan-site.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rishanjaheer/rishan-site/issues"
+  },
+  "homepage": "https://github.com/rishanjaheer/rishan-site#readme",
+  "private": "true",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}
