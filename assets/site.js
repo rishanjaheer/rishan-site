@@ -104,7 +104,20 @@
     cards.forEach(function (c) { flip.appendChild(c); });
     flip.appendChild(colon);
     mins.forEach(function (c) { flip.appendChild(c); });
+    var colon2 = colon.cloneNode(true), secs = [makeCard(), makeCard()];
+    flip.appendChild(colon2);
+    secs.forEach(function (c) { flip.appendChild(c); });
     flip.appendChild(ampm);
+    // seconds tick on the second boundary of the system clock
+    function showSecs(animate) {
+      var s = String(new Date().getSeconds()).padStart(2, '0');
+      setCard(secs[0], s[0], animate);
+      setCard(secs[1], s[1], animate);
+    }
+    showSecs(false);
+    (function tickSecs() {
+      setTimeout(function () { showSecs(true); tickSecs(); }, 1000 - (Date.now() % 1000) + 5);
+    })();
     function show(text, animate) {
       var m = /^(\d{1,2}):(\d{2}) (am|pm)$/.exec(text);
       if (!m) return;

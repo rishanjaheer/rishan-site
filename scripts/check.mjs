@@ -59,11 +59,11 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   const cards = () => page.locator('.flip .card').evaluateAll(cs => cs.filter(c => !c.hidden).map(c => ({
     top: c.querySelector('.top span').textContent, bottom: c.querySelector('.bottom span').textContent, flipping: c.classList.contains('flipping') })));
   const mid = await cards();
-  check('flip clock: new digit on top, mid-flip', mid[2].top === '5' && mid[2].bottom === '4' && mid[2].flipping, JSON.stringify(mid[2]));
-  check('flip clock: unchanged cards stay still', !mid[0].flipping && !mid[1].flipping && !mid[3].flipping);
+  check('flip clock: new digit on top, mid-flip', mid[2].top === '5' && mid[2].bottom === '4' && mid[2].flipping && mid[3].top === '0' && mid[4].top === '0', JSON.stringify(mid.slice(2, 5)));
+  check('flip clock: unchanged cards stay still', !mid[0].flipping && !mid[1].flipping && !mid[5].flipping);
   await page.clock.runFor(800);
   const end = await cards();
-  check('flip clock: settles on the new time', end.map(c => c.top).join('') === '345pm' && end.every(c => c.top === c.bottom && !c.flipping), end.map(c => c.top).join(''));
+  check('flip clock: settles on the new time', end.map(c => c.top).join('') === '34500pm' && end.every(c => c.top === c.bottom && !c.flipping), end.map(c => c.top).join(''));
   await page.clock.runFor(60_000);
   check('clock keeps ticking', (await clockText(page)) === '3:46 pm', await clockText(page));
   await ctx.close();
