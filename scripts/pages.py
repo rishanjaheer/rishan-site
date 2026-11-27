@@ -132,3 +132,6 @@ for i, p in enumerate(demos):
     d.mkdir(exist_ok=True)
     (d / 'index.html').write_text(page)
 print('wrote', 1 + len(demos), 'pages')
+
+import subprocess, sys
+subprocess.run([sys.executable, str(ROOT / 'scripts/stamp.py')])
