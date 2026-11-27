@@ -1,5 +1,5 @@
 // GT RMP, in miniature: a registration table like OSCAR's, and the
-// extension's switch. Sections and professors are made up.
+// extension's switch. Everything in the table is a placeholder.
 (function () {
   'use strict';
   var stage = document.querySelector('[data-demo="gt-rmp"]');
@@ -7,11 +7,11 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var rows = [
-    ['20817', 'CS 1332', 'A', 'Data Structures & Algorithms', 'Dana Whitfield', 'MWF 9:30', 4.6, 212, 3.1],
-    ['20818', 'CS 1332', 'B', 'Data Structures & Algorithms', 'Marcus Lee', 'TR 11:00', 3.2, 87, 3.9],
-    ['20819', 'CS 1332', 'C', 'Data Structures & Algorithms', 'Priya Natarajan', 'MWF 14:00', 4.1, 154, 3.5],
-    ['31402', 'CS 2110', 'A', 'Computer Organization', 'Tom Okafor', 'TR 9:30', 4.8, 301, 3.3],
-    ['31403', 'CS 2110', 'B', 'Computer Organization', 'Elena Brandt', 'MW 16:30', 2.7, 46, 4.2]
+    ['20817', 'CS 1332', 'A', 'Data Structures & Algorithms', 'Professor V', 'MWF 9:30', 4.6, 212, 3.1],
+    ['20818', 'CS 1332', 'B', 'Data Structures & Algorithms', 'Professor W', 'TR 11:00', 3.2, 87, 3.9],
+    ['20819', 'CS 1332', 'C', 'Data Structures & Algorithms', 'Professor X', 'MWF 14:00', 4.1, 154, 3.5],
+    ['31402', 'CS 2110', 'A', 'Computer Organization', 'Professor Y', 'TR 9:30', 4.8, 301, 3.3],
+    ['31403', 'CS 2110', 'B', 'Computer Organization', 'Professor Z', 'MW 16:30', 2.7, 46, 4.2]
   ];
 
   stage.innerHTML =
@@ -23,7 +23,7 @@
       '<div class="rmp-table panel"><table>' +
         '<thead><tr><th>CRN</th><th>Course</th><th>Sec</th><th class="rmp-hide">Title</th><th>Instructor</th><th class="rmp-hide">Time</th></tr></thead>' +
         '<tbody></tbody></table></div>' +
-      '<p class="note">Sample sections with made-up professors and ratings.</p>' +
+      '<p class="note">Placeholder sections, professors and ratings. None of it is real data.</p>' +
     '</div>';
 
   var body = stage.querySelector('tbody');
