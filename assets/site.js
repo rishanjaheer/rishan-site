@@ -100,7 +100,8 @@
     var cards = [makeCard(), makeCard()];
     var colon = document.createElement('span');
     colon.className = 'colon'; colon.textContent = ':';
-    var mins = [makeCard(), makeCard()], ampm = makeCard(true);
+    var mins = [makeCard(), makeCard()];
+    var ampm = document.createElement('span'); ampm.className = 'ampm';
     cards.forEach(function (c) { flip.appendChild(c); });
     flip.appendChild(colon);
     mins.forEach(function (c) { flip.appendChild(c); });
@@ -126,7 +127,7 @@
       setCard(cards[1], h[1], animate);
       setCard(mins[0], m[2][0], animate);
       setCard(mins[1], m[2][1], animate);
-      setCard(ampm, m[3], animate);
+      ampm.textContent = m[3];
     }
     if (window.Sky && window.Sky.current) show(window.Sky.current.text, false);
     document.addEventListener('sky', function (e) { show(e.detail.text, true); });
