@@ -62,6 +62,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+p, .entry-line, .lead { text-wrap: pretty; }
+h1, h2, .entry-name { text-wrap: balance; }
 ul, ol { list-style: none; }
 ::selection { background: var(--ink); color: var(--ground); }
 
@@ -143,7 +145,7 @@ main { flex: 1; }
   line-height: var(--h); text-align: center;
   perspective: 6em;
 }
-.flip .card.ampm { min-width: 1.7em; font-size: 0.82em; --h: 1.768em; }
+.flip .ampm { margin-left: 0.25em; font-weight: 400; color: var(--muted); font-size: 0.9em; }
 .flip .card[hidden] { display: none; }
 .flip .half, .flip .leaf {
   position: absolute; left: 0; right: 0; height: calc(50% - 0.5px);
@@ -182,7 +184,7 @@ main { flex: 1; }
 /* ---------- home: opening ---------- */
 .opening { padding-top: clamp(4rem, 2rem + 12vh, 11rem); }
 .opening .lead { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); max-width: 26em; }
-.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(1rem, 0.4rem + 2.6vw, 1.5rem); margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
 
 /* ---------- index of projects: name | year ---------- */
 .section { margin-top: var(--section-gap); }
@@ -216,7 +218,7 @@ main { flex: 1; }
 .entries { margin-top: clamp(3rem, 2rem + 4vw, 6rem); }
 .entry {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 6.5rem; /* fixed last column keeps every row aligned */
   grid-template-areas: "name line go" "name meta go";
   gap: 0.2rem clamp(1.5rem, 1rem + 2vw, 3rem);
   align-items: end;
@@ -233,7 +235,7 @@ main { flex: 1; }
 .entry-line { grid-area: line; font-size: var(--step-body); line-height: 1.4; }
 .entry-meta { grid-area: meta; color: var(--muted); font-size: var(--step-small); }
 .entry-go {
-  grid-area: go; align-self: center; display: inline-flex; gap: 0.4em; align-items: baseline;
+  grid-area: go; align-self: center; justify-self: end; display: inline-flex; gap: 0.4em; align-items: baseline;
   font-size: var(--step-small); color: var(--muted); white-space: nowrap;
 }
 .entry-arrow { display: inline-block; transition: transform var(--t-slow) var(--ease-out); }
@@ -443,4 +445,9 @@ html.lenis, html.lenis body { height: auto; }
 .rmp-pill strong { font-weight: 500; }
 .rmp.on .rmp-pill { max-height: 2rem; opacity: 1; transform: none; margin-top: 0.3rem; }
 .rmp-pill.low strong { color: var(--muted); }
-@media (max-width: 40rem) { .rmp-hide { display: none; } .rmp-pill { white-space: normal; } }
+@media (max-width: 40rem) {
+  .rmp-hide { display: none; }
+  .rmp-pill { white-space: normal; }
+  .rmp.on .rmp-pill { max-height: 4rem; }
+}
+.rmp td:nth-child(2) { white-space: nowrap; }
