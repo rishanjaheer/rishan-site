@@ -29,18 +29,18 @@ It is not a full website. It's a few quiet pages of text.
 
 ## 4. Pages
 
+The site is only about projects. There's no About page, no experience and no captions beyond what each thing needs.
+
 | Page | Contents |
 | --- | --- |
-| **Home** `/` | Name (h1), one line: "CS at Georgia Tech.", a short intro, the live time line, and two short lists: Projects (3–4) and Experience (4), one line each. The links are email, GitHub, LinkedIn, X and Instagram. |
-| **Projects** `/projects/` | Each project as a short paragraph: what it is, why, what it's made with, year and link. |
-| **About** `/about/` | A short first-person letter: studies, what draws them, past work in prose, and how to reach them. |
+| **Home** `/` | Name, one line ("Computer science at Georgia Tech. I build small, useful software."), contact links, and an index of projects (name and year). |
+| **Projects** `/projects/` | Each project: name, year and stack, one sentence, link. |
 
-Nav: the name at left, then Projects, About. Writing is dropped because there are no posts planned.
+Header on every page: name at left, then the live Atlanta clock and Projects at right.
 
-## 5. Content (from the résumé, rewritten)
+**Splash:** on a fresh visit or a reload (never when moving between pages), the current time rises out of a mask in the display serif, holds a breath, rises away as the curtain dissolves, and the page rises in from the top. It's skipped with reduced motion and never shown without JavaScript.
 
-Projects: DriveQwest (teen driving safety app, 2024–), SchemaPilot (local text-to-SQL, 2026), Cascade (LLM error-detection probe, 2026), GT RMP (Rate My Professors on OSCAR, browser extension).
-Experience: Nomi with Big Data Big Impact (2026–), Space-comms research with UIUC (2025), Bazar (2025), Frostbyte rover with GT STEP (2025).
+**Clock:** it changes on the exact minute boundary, in step with the system clock, and re-syncs when a background tab becomes visible.
 
 ## 6. Visual system
 
