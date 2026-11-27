@@ -211,6 +211,9 @@
     if (q === '1') return true;
     if (q === '0') return false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try {
+      if (sessionStorage.getItem('splash-next')) { sessionStorage.removeItem('splash-next'); return true; }
+    } catch (e) { /* storage unavailable */ }
     var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     var type = nav ? nav.type : 'navigate';
     if (type === 'reload') return true;

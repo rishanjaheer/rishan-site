@@ -11,9 +11,6 @@
     el.style.setProperty('--i', Math.min(i, 12));
   });
 
-  function ms(name) {
-    return parseFloat(getComputedStyle(root).getPropertyValue(name)) || 0;
-  }
   function reveal() { root.classList.add('ready'); }
   function nextFrame(fn) {
     // a frame if frames are flowing, a short timer if they are held back
@@ -23,23 +20,47 @@
     setTimeout(once, 120);
   }
 
-  if (root.classList.contains('splash')) {
-    // The time rises, holds a breath, then the curtain lifts and the page
-    // rises in underneath it.
-    var rise = ms('--t-splash'), curtain = ms('--t-curtain'), hold = 350;
+  // ---------- splash ----------
+  // The orbit draws itself (1s), the sun travels clockwise from the top to
+  // the hour it is in Atlanta (ends at 1.85s), a breath, then the mark flies
+  // into the logo's place in the corner as the curtain clears.
+  var mark = document.querySelector('.splash-mark');
+  if (root.classList.contains('splash') && mark) {
+    var sun = parseFloat(getComputedStyle(root).getPropertyValue('--sun')) || 0;
+    var to = ((sun % 360) + 360) % 360;
+    if (to < 30) to += 360; // always a visible journey round the ring
+    mark.style.setProperty('--sun-to', to + 'deg');
     nextFrame(function () {
       root.classList.add('splash-in');
       setTimeout(function () {
+        var logo = document.querySelector('.logo .mark');
+        if (logo) {
+          var a = mark.getBoundingClientRect(), b = logo.getBoundingClientRect();
+          var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+          var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+          mark.style.setProperty('--fly', 'translate(' + dx + 'px, ' + dy + 'px) scale(' + (b.width / a.width) + ')');
+        }
         root.classList.add('splash-out');
-        setTimeout(reveal, 450);
+        setTimeout(reveal, 560);
         setTimeout(function () {
           root.classList.remove('splash', 'splash-in', 'splash-out');
           if (lenis) lenis.start();
-        }, curtain + 400);
-      }, rise + hold);
+        }, 1180);
+      }, 2100);
     });
   } else {
     nextFrame(reveal);
+  }
+
+  // Clicking the logo plays the splash again, as on a first visit.
+  var logoLink = document.querySelector('.logo');
+  if (logoLink && !still) {
+    logoLink.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      try { sessionStorage.setItem('splash-next', '1'); } catch (err) { /* private mode */ }
+      location.href = logoLink.href;
+    });
   }
 
   // ---------- split-flap clock ----------
