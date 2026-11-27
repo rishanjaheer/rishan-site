@@ -29,7 +29,6 @@
   --measure: 38rem;
   --section-gap: clamp(6rem, 4rem + 8vw, 10rem);
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --colour-fade: 4s;
 
   color-scheme: light;
@@ -73,7 +72,7 @@ a {
   text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
   text-decoration-thickness: 0.07em;
   text-underline-offset: 0.24em;
-  transition: text-decoration-color 180ms ease, text-decoration-thickness 180ms ease, color 180ms ease;
+  transition: text-decoration-color var(--t-quick) var(--ease-out), text-decoration-thickness var(--t-quick) var(--ease-out), color var(--t-quick) var(--ease-out);
 }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 0.14em; }
 a:active { opacity: 0.7; }
@@ -118,61 +117,59 @@ main { flex: 1; }
 .small { font-size: var(--step-small); }
 .num { font-variant-numeric: tabular-nums; }
 
+/* ---------- header clock ---------- */
+.site-head nav ul { align-items: baseline; }
+.clock { font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) {
+  .clock .wide { display: none; }
+  .links .out::after { content: none; }
+}
+
 /* ---------- home: opening ---------- */
 .opening { padding-top: clamp(4rem, 2rem + 12vh, 11rem); }
 .opening .lead { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); max-width: 26em; }
-.opening .now { margin-top: 1.25rem; color: var(--muted); }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
 
-/* ---------- ledger: name | kind | year ---------- */
+/* ---------- index of projects: name | year ---------- */
 .section { margin-top: var(--section-gap); }
-.section > .head { margin-bottom: 1.5rem; }
-.ledger li { display: grid; grid-template-columns: 1fr; }
+.section > .head { margin-bottom: 1rem; }
 .ledger .row {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 1.5rem;
   align-items: baseline;
-  padding-block: 0.85rem;
+  padding-block: clamp(0.85rem, 0.6rem + 0.6vw, 1.2rem);
+  font-size: var(--step-lead);
   text-decoration: none;
-  transition: color 220ms ease;
+  transition: color var(--t-quick) var(--ease-out), transform var(--t-slow) var(--ease-out);
 }
-.ledger .name { font-weight: 500; }
-.ledger .kind { color: var(--muted); transition: color 220ms ease; }
-.ledger .year { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
-.ledger a.row .name { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 0.07em; text-underline-offset: 0.24em; transition: text-decoration-color 180ms ease; }
+.ledger .year { color: var(--muted); font-size: var(--step-body); font-variant-numeric: tabular-nums; }
+.ledger .name {
+  text-decoration: underline; text-decoration-color: transparent;
+  text-decoration-thickness: 0.06em; text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--t-quick) var(--ease-out);
+}
 .ledger a.row:hover .name, .ledger a.row:focus-visible .name { text-decoration-color: var(--accent); }
-/* pointing at one row lets the others recede */
 @media (hover: hover) {
-  .ledger:has(.row:hover) .row:not(:hover),
-  .ledger:has(.row:hover) .row:not(:hover) .kind { color: var(--muted); }
-  .ledger .row:hover .kind { color: var(--ink); }
+  .ledger a.row:hover { transform: translateX(0.5rem); }
+  .ledger:has(.row:hover) .row:not(:hover) { color: var(--muted); }
 }
-.section .more { display: inline-block; margin-top: 1.5rem; }
 
 /* ---------- page title (subpages) ---------- */
 .page-title { padding-top: clamp(3.5rem, 2rem + 8vh, 8rem); }
-.page-title .lead { margin-top: 1.5rem; max-width: 26em; color: var(--ink); }
 
 /* ---------- projects ---------- */
 .work { margin-top: clamp(4rem, 3rem + 5vw, 7rem); display: grid; gap: clamp(4rem, 3rem + 4vw, 6.5rem); }
 .project {
   display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   gap: 0.5rem clamp(2rem, 1rem + 4vw, 4.5rem);
-  scroll-margin-top: 2rem;
+  scroll-margin-top: 3rem;
 }
 .project header { display: grid; gap: 0.35rem; align-content: start; }
 .project .facts { color: var(--muted); font-size: var(--step-small); }
-.project .body { display: grid; gap: 1rem; max-width: var(--measure); }
-.project .body .links { margin-top: 0.25rem; }
-
-/* ---------- about: letter ---------- */
-.letter { margin-top: clamp(3rem, 2rem + 4vw, 5rem); display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0 clamp(2rem, 1rem + 4vw, 4.5rem); }
-.letter .aside { display: grid; gap: 0.35rem; align-content: start; color: var(--muted); font-size: var(--step-small); }
-.letter .aside strong { color: var(--ink); font-weight: 500; font-size: var(--step-body); }
-.letter .text { display: grid; gap: 1.25rem; max-width: var(--measure); }
-.letter .sign { margin-top: 0.75rem; font-family: var(--face-display); font-style: italic; font-size: var(--step-lead); }
+.project .body { display: grid; gap: 1rem; max-width: var(--measure); font-size: var(--step-lead); line-height: 1.4; }
+.project .body .links { margin-top: 0.25rem; font-size: var(--step-body); }
 
 /* ---------- footer ---------- */
 .site-foot {
@@ -186,34 +183,76 @@ main { flex: 1; }
 
 /* ---------- phone ---------- */
 @media (max-width: 40rem) {
-  .ledger .row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; padding-block: 0.85rem; }
-  .ledger .kind { grid-column: 1; grid-row: 2; font-size: var(--step-small); }
-  .ledger .year { grid-column: 2; grid-row: 1; }
-  .project, .letter { grid-template-columns: 1fr; }
-  .project .body, .letter .text { margin-top: 0.75rem; }
-  .letter .aside { margin-bottom: 1.5rem; }
+  .project { grid-template-columns: 1fr; }
+  .project .body { margin-top: 0.75rem; }
 }
+
+/* ---------- splash ---------- */
+/* Only ever shown when sky.js has marked a fresh visit or a reload. The time
+   rises out of a mask, holds, and the whole curtain lifts off the page. */
+.curtain { display: none; }
+html.splash { overflow: hidden; }
+html.splash .curtain {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: var(--ground);
+  color: var(--ink);
+  /* failsafe: never cover the page for long, even if script fails */
+  animation: splash-failsafe 0s 5s forwards;
+}
+.splash-time {
+  font-family: var(--face-display);
+  font-optical-sizing: auto;
+  font-size: clamp(4.5rem, 2.5rem + 10vw, 12rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
+}
+.splash-line { display: block; overflow: hidden; padding: 0.04em 0.06em 0.1em; }
+.splash-line > span { display: block; transform: translateY(110%); }
+html.splash-in .splash-line > span { transform: none; transition: transform var(--t-splash) var(--ease-out); }
+html.splash-out .curtain {
+  opacity: 0;
+  transition: opacity var(--t-curtain) var(--ease-out) 280ms;
+}
+html.splash-out .splash-line > span {
+  transform: translateY(-110%);
+  transition: transform 850ms var(--ease-curtain);
+}
+@keyframes splash-failsafe { to { visibility: hidden; } }
 
 /* ---------- motion ---------- */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* long, heavy settle */
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);  /* weighted in-out */
+  --t-quick: 320ms;
+  --t-slow: 700ms;
+  --t-rise: 1300ms;
+  --t-splash: 1100ms;
+  --t-curtain: 1100ms;
+}
 /* Entrances only run when script has marked the page ready, so content
    is never hidden without JavaScript. */
-.js [data-rise] { opacity: 0; transform: translateY(18px); }
-.js .ready [data-rise], .js.ready [data-rise] {
+.js [data-rise] { opacity: 0; transform: translateY(28px); }
+.js.ready [data-rise] {
   opacity: 1; transform: none;
-  transition: opacity 900ms var(--ease-out), transform 1100ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 80ms);
+  transition: opacity var(--t-rise) var(--ease-out), transform var(--t-rise) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
 }
 
-::view-transition-old(root) { animation: 260ms ease both vt-out; }
-::view-transition-new(root) { animation: 520ms var(--ease-out) both vt-in; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+::view-transition-old(root) { animation: 380ms var(--ease-curtain) both vt-out; }
+::view-transition-new(root) { animation: 900ms var(--ease-out) 120ms both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --colour-fade: 0s; }
   .js [data-rise] { opacity: 1; transform: none; }
+  html.splash .curtain { display: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   a, .ledger .row { transition: none; }
+  .ledger a.row:hover { transform: none; }
 }
 
 html.lenis, html.lenis body { height: auto; }
