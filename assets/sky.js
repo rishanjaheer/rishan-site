@@ -132,7 +132,12 @@
     var accent = dark ? DARK_ACCENT.slice() : [0.52, 0.10, p.accentHue];
     accent = push(accent, g, ACCENT_MIN, dark ? 1 : -1, dark ? 0.98 : 0.2);
 
-    return { ground: g, ink: ink, muted: muted, accent: accent, dark: dark, name: p.name };
+    // a card surface one small tone step off the ground (flip clock)
+    var step = dark ? 0.065 : -0.045;
+    var surface = [g[0] + step, g[1], g[2]];
+    if (contrast(ink, surface) < TEXT_MIN) surface = [g[0] - step, g[1], g[2]];
+
+    return { ground: g, surface: surface, ink: ink, muted: muted, accent: accent, dark: dark, name: p.name };
   }
 
   // ---------- time ----------
@@ -168,6 +173,9 @@
     root.style.setProperty('--ink', toCss(p.ink));
     root.style.setProperty('--muted', toCss(p.muted));
     root.style.setProperty('--accent', toCss(p.accent));
+    root.style.setProperty('--surface', toCss(p.surface));
+    // the sun's place on a 24-hour dial: noon at the top, midnight below
+    root.style.setProperty('--sun', ((t.h + t.m / 60 - 12) / 24 * 360).toFixed(2) + 'deg');
     root.style.colorScheme = p.dark ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', toCss(p.ground));
@@ -180,6 +188,10 @@
     var shorts = document.querySelectorAll('[data-clock-short]');
     for (var j = 0; j < shorts.length; j++) shorts[j].textContent = hm;
     root.setAttribute('data-sky', p.dark ? 'dark' : 'light');
+    api.current = { time: t, text: text, palette: p, css: {
+      ground: toCss(p.ground), surface: toCss(p.surface), ink: toCss(p.ink), muted: toCss(p.muted), accent: toCss(p.accent)
+    } };
+    document.dispatchEvent(new CustomEvent('sky', { detail: api.current }));
   }
 
   // Tick exactly on the minute: wait until the next whole minute of the
