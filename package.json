@@ -2,7 +2,10 @@
   "name": "rishan-site",
   "version": "1.0.0",
   "description": "Rishan Jaheer's personal site. A few quiet pages of text whose colour follows the time of day in Atlanta.",
-  "scripts": {},
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "contrast": "node scripts/check-contrast.mjs"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rishanjaheer/rishan-site.git"
