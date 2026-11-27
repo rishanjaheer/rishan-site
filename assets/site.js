@@ -42,6 +42,62 @@
     nextFrame(reveal);
   }
 
+  // ---------- split-flap clock ----------
+  // Each card has a static top and bottom half and two leaves: the old top
+  // falls away, then the new bottom swings down onto it.
+  function makeCard(wide) {
+    var card = document.createElement('span');
+    card.className = 'card' + (wide ? ' wide' : '');
+    card.innerHTML = '<span class="half top"><span></span></span><span class="half bottom"><span></span></span>' +
+      '<span class="leaf front"><span></span></span><span class="leaf back"><span></span></span>';
+    card._v = null;
+    return card;
+  }
+  function setCard(card, v, animate) {
+    if (card._v === v) return;
+    var parts = card.querySelectorAll('.half > span, .leaf > span');
+    var top = parts[0], bottom = parts[1], front = parts[2], back = parts[3];
+    var old = card._v;
+    card._v = v;
+    card.hidden = v === '';
+    if (!animate || old === null || still) {
+      top.textContent = bottom.textContent = front.textContent = back.textContent = v;
+      return;
+    }
+    top.textContent = v; back.textContent = v;
+    bottom.textContent = old; front.textContent = old;
+    card.classList.remove('flipping');
+    void card.offsetWidth; // restart the animation
+    card.classList.add('flipping');
+    clearTimeout(card._done);
+    card._done = setTimeout(function () {
+      bottom.textContent = v; front.textContent = v;
+      card.classList.remove('flipping');
+    }, 720);
+  }
+  document.querySelectorAll('.flip').forEach(function (flip) {
+    var cards = [makeCard(), makeCard()];
+    var colon = document.createElement('span');
+    colon.className = 'colon'; colon.textContent = ':';
+    var mins = [makeCard(), makeCard()], ampm = makeCard(true);
+    cards.forEach(function (c) { flip.appendChild(c); });
+    flip.appendChild(colon);
+    mins.forEach(function (c) { flip.appendChild(c); });
+    flip.appendChild(ampm);
+    function show(text, animate) {
+      var m = /^(\d{1,2}):(\d{2}) (am|pm)$/.exec(text);
+      if (!m) return;
+      var h = m[1].length === 1 ? ' ' + m[1] : m[1];
+      setCard(cards[0], h[0] === ' ' ? '' : h[0], animate);
+      setCard(cards[1], h[1], animate);
+      setCard(mins[0], m[2][0], animate);
+      setCard(mins[1], m[2][1], animate);
+      setCard(ampm, m[3], animate);
+    }
+    if (window.Sky && window.Sky.current) show(window.Sky.current.text, false);
+    document.addEventListener('sky', function (e) { show(e.detail.text, true); });
+  });
+
   // Gliding scroll (Lenis) with a heavy, settled feel, only when motion is
   // welcome and a fine pointer is in use; touch scrolling keeps its own
   // momentum.
