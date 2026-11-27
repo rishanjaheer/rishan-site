@@ -1,0 +1,218 @@
+/* rishan-site: one column, one clock, very few things. */
+
+/* Colour tokens are registered so they can cross-fade as the hour turns.
+   The values here are the no-JavaScript fallback (midday); sky.js sets
+   the live ones on <html>. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: rgb(245 243 233); }
+@property --ink    { syntax: '<color>'; inherits: true; initial-value: rgb(40 37 24); }
+@property --muted  { syntax: '<color>'; inherits: true; initial-value: rgb(111 108 95); }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: rgb(32 113 155); }
+
+:root {
+  --ground: rgb(245 243 233);
+  --ink: rgb(40 37 24);
+  --muted: rgb(111 108 95);
+  --accent: rgb(32 113 155);
+
+  --face-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --face-text: 'Clash Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+  /* five sizes, no more */
+  --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --step-head: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --step-display: clamp(3.25rem, 1.6rem + 6vw, 6.5rem);
+
+  --margin: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+  --frame: min(100% - 2 * var(--margin), 52.5rem);
+  --measure: 35rem;
+  --section-gap: clamp(6rem, 4rem + 8vw, 10rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --colour-fade: 4s;
+
+  transition:
+    --ground var(--colour-fade) linear,
+    --ink var(--colour-fade) linear,
+    --muted var(--colour-fade) linear,
+    --accent var(--colour-fade) linear;
+  color-scheme: light;
+  background: var(--ground);
+}
+
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--step-body);
+  font-weight: 400;
+  line-height: 1.55;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+::selection { background: var(--ink); color: var(--ground); }
+
+/* ---------- links ---------- */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.24em;
+  transition: text-decoration-color 180ms ease, text-decoration-thickness 180ms ease, color 180ms ease;
+}
+a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 0.14em; }
+a:active { opacity: 0.7; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.out::after { content: '\2009\2197'; font-size: 0.85em; }
+
+.skip {
+  position: absolute; left: var(--margin); top: -4rem; z-index: 10;
+  background: var(--ink); color: var(--ground); padding: 0.5rem 0.875rem; text-decoration: none;
+}
+.skip:focus { top: 1rem; }
+
+/* ---------- frame ---------- */
+.frame { width: var(--frame); margin-inline: auto; }
+
+.site-head {
+  view-transition-name: site-head;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  font-size: var(--step-body);
+}
+.site-head .home { text-decoration: none; font-weight: 500; }
+.site-head nav ul { display: flex; gap: clamp(1.25rem, 1rem + 1vw, 2rem); }
+.site-head nav a { text-decoration-color: transparent; color: var(--muted); }
+.site-head nav a:hover,
+.site-head nav a[aria-current='page'] { color: var(--ink); text-decoration-color: var(--accent); }
+
+main { flex: 1; }
+
+/* ---------- type ---------- */
+.display {
+  font-family: var(--face-display);
+  font-optical-sizing: auto;
+  font-size: var(--step-display);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.lead { font-size: var(--step-lead); line-height: 1.4; max-width: 30ch; }
+.head { font-size: var(--step-head); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
+.small, .muted { color: var(--muted); }
+.small { font-size: var(--step-small); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- home: opening ---------- */
+.opening { padding-top: clamp(4rem, 2rem + 12vh, 11rem); }
+.opening .lead { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); max-width: 26em; }
+.opening .now { margin-top: 1.25rem; color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+
+/* ---------- ledger: name | kind | year ---------- */
+.section { margin-top: var(--section-gap); }
+.section > .head { margin-bottom: 1.5rem; }
+.ledger li { display: grid; grid-template-columns: 1fr; }
+.ledger .row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 0.7rem;
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+.ledger .name { font-weight: 500; }
+.ledger .kind { color: var(--muted); transition: color 220ms ease; }
+.ledger .year { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.ledger a.row .name { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 0.07em; text-underline-offset: 0.24em; transition: text-decoration-color 180ms ease; }
+.ledger a.row:hover .name, .ledger a.row:focus-visible .name { text-decoration-color: var(--accent); }
+/* pointing at one row lets the others recede */
+@media (hover: hover) {
+  .ledger:has(.row:hover) .row:not(:hover),
+  .ledger:has(.row:hover) .row:not(:hover) .kind { color: var(--muted); }
+  .ledger .row:hover .kind { color: var(--ink); }
+}
+.section .more { display: inline-block; margin-top: 1.5rem; }
+
+/* ---------- page title (subpages) ---------- */
+.page-title { padding-top: clamp(3.5rem, 2rem + 8vh, 8rem); }
+.page-title .lead { margin-top: 1.5rem; max-width: 26em; color: var(--ink); }
+
+/* ---------- projects ---------- */
+.work { margin-top: clamp(4rem, 3rem + 5vw, 7rem); display: grid; gap: clamp(4rem, 3rem + 4vw, 6.5rem); }
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 0.5rem clamp(2rem, 1rem + 4vw, 4.5rem);
+  scroll-margin-top: 2rem;
+}
+.project header { display: grid; gap: 0.35rem; align-content: start; }
+.project .facts { color: var(--muted); font-size: var(--step-small); }
+.project .body { display: grid; gap: 1rem; max-width: var(--measure); }
+.project .body .links { margin-top: 0.25rem; }
+
+/* ---------- about: letter ---------- */
+.letter { margin-top: clamp(3rem, 2rem + 4vw, 5rem); display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0 clamp(2rem, 1rem + 4vw, 4.5rem); }
+.letter .aside { display: grid; gap: 0.35rem; align-content: start; color: var(--muted); font-size: var(--step-small); }
+.letter .aside strong { color: var(--ink); font-weight: 500; font-size: var(--step-body); }
+.letter .text { display: grid; gap: 1.25rem; max-width: var(--measure); }
+.letter .sign { margin-top: 0.75rem; font-family: var(--face-display); font-style: italic; font-size: var(--step-lead); }
+
+/* ---------- footer ---------- */
+.site-foot {
+  view-transition-name: site-foot;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 2rem;
+  margin-top: var(--section-gap);
+  padding-block: 2rem clamp(2rem, 1.5rem + 2vw, 3rem);
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 40rem) {
+  .ledger .row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; padding-block: 0.85rem; }
+  .ledger .kind { grid-column: 1; grid-row: 2; font-size: var(--step-small); }
+  .ledger .year { grid-column: 2; grid-row: 1; }
+  .project, .letter { grid-template-columns: 1fr; }
+  .project .body, .letter .text { margin-top: 0.75rem; }
+  .letter .aside { margin-bottom: 1.5rem; }
+}
+
+/* ---------- motion ---------- */
+/* Entrances only run when script has marked the page ready, so content
+   is never hidden without JavaScript. */
+.js [data-rise] { opacity: 0; transform: translateY(18px); }
+.js .ready [data-rise], .js.ready [data-rise] {
+  opacity: 1; transform: none;
+  transition: opacity 900ms var(--ease-out), transform 1100ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+::view-transition-old(root) { animation: 260ms ease both vt-out; }
+::view-transition-new(root) { animation: 520ms var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --colour-fade: 0s; }
+  .js [data-rise] { opacity: 1; transform: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  a, .ledger .row { transition: none; }
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }

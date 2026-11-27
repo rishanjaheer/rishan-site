@@ -30,6 +30,8 @@
     [20.0,  0.420, 0.045, 262, 240], // dusk
     [21.0,  0.255, 0.030, 258, 240]  // night
   ];
+  var NAMES = ['night', 'night', 'blue hour', 'first light', 'sunrise', 'morning',
+    'midday', 'afternoon', 'golden hour', 'sunset', 'dusk', 'night'];
   var DARK_ACCENT = [0.82, 0.095, 78];
 
   var TEXT_MIN = 4.6;   // body text, with a little headroom over 4.5
@@ -80,7 +82,9 @@
     var t = smooth((hour - A[0]) / (end - A[0]));
     return {
       ground: [A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t, mixHue(A[3], B[3], t)],
-      accentHue: mixHue(A[4], B[4], t)
+      accentHue: mixHue(A[4], B[4], t),
+      // name the moment after whichever keyframe is closer
+      name: NAMES[t < 0.5 ? i : (i + 1) % n]
     };
   }
 
@@ -128,7 +132,7 @@
     var accent = dark ? DARK_ACCENT.slice() : [0.52, 0.10, p.accentHue];
     accent = push(accent, g, ACCENT_MIN, dark ? 1 : -1, dark ? 0.98 : 0.2);
 
-    return { ground: g, ink: ink, muted: muted, accent: accent, dark: dark };
+    return { ground: g, ink: ink, muted: muted, accent: accent, dark: dark, name: p.name };
   }
 
   // ---------- time ----------
@@ -169,6 +173,9 @@
     if (meta) meta.setAttribute('content', toCss(p.ground));
     var clocks = document.querySelectorAll('[data-clock]');
     for (var i = 0; i < clocks.length; i++) clocks[i].textContent = label(t);
+    var phases = document.querySelectorAll('[data-phase]');
+    for (var j = 0; j < phases.length; j++) phases[j].textContent = p.name;
+    root.setAttribute('data-sky', p.dark ? 'dark' : 'light');
   }
 
   var api = {
@@ -178,6 +185,7 @@
   globalThis.Sky = api;
 
   if (typeof document !== 'undefined') {
+    document.documentElement.classList.add('js');
     apply();
     document.addEventListener('DOMContentLoaded', apply);
     setInterval(apply, 20000);
