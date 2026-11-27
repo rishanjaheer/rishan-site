@@ -373,7 +373,8 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 /* SchemaPilot demo */
-.sp { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1rem, 0.5rem + 2vw, 2rem); align-items: start; }
+.sp { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1rem, 0.5rem + 2vw, 2rem); align-items: stretch; }
+.sp-data { align-content: start; }
 .sp-data { display: grid; gap: 0.6rem; }
 .sp-file { font-weight: 500; }
 .sp-preview table { font-size: 0.8125rem; }

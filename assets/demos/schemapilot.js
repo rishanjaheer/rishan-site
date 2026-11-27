@@ -60,38 +60,26 @@
         '<div class="sp-preview"></div>' +
       '</div>' +
       '<div class="sp-ask">' +
-        '<form class="sp-form"><label class="label" for="sp-q">Ask a question</label>' +
-          '<div class="sp-input"><input id="sp-q" type="text" autocomplete="off" placeholder="Which drink sells the most?"><button type="submit">Ask</button></div>' +
-        '</form>' +
+        '<p class="label">Pick a question</p>' +
         '<div class="chips" role="group" aria-label="Example questions"></div>' +
+        '<p class="note">There’s no model behind this demo, so it can only answer these four questions. The real app runs a local model that writes SQL for any question you ask.</p>' +
         '<div class="sp-out" aria-live="polite"></div>' +
       '</div>' +
     '</div>';
 
   var preview = stage.querySelector('.sp-preview');
-  preview.innerHTML = table(cols, raw.slice(0, 4).map(function (r) { return r.map(function (c, i) { return cols[i] === 'price' ? money(c) : c; }); })) + '<p class="note">and 12 more rows</p>';
+  preview.innerHTML = table(cols, raw.map(function (r) { return r.map(function (c, i) { return cols[i] === 'price' ? money(c) : c; }); }));
 
   var chips = stage.querySelector('.chips');
   questions.forEach(function (item) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = item.q;
-    b.addEventListener('click', function () { input.value = item.q; ask(item); });
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () { ask(item); });
     chips.appendChild(b);
   });
 
-  var input = stage.querySelector('#sp-q');
   var out = stage.querySelector('.sp-out');
-  stage.querySelector('.sp-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = input.value.trim().toLowerCase() || questions[0].q.toLowerCase();
-    var best = null, score = 0;
-    questions.forEach(function (item) {
-      var s = item.words.filter(function (w) { return text.indexOf(w) !== -1; }).length;
-      if (s > score) { score = s; best = item; }
-    });
-    if (best) ask(best);
-    else out.innerHTML = '<p class="note fade-in">In the real app a local model writes SQL for any question. This demo knows the four above, so try one of those.</p>';
-  });
 
   function table(head, body) {
     return '<table><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
@@ -110,7 +98,8 @@
   var run = 0;
   function ask(item) {
     var mine = ++run;
-    out.innerHTML = '<p class="label">SQL written by the local model</p><div class="panel"><pre><code></code></pre></div><div class="sp-result"></div>';
+    [].forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === item.q)); });
+    out.innerHTML = '<p class="label">SQL the app would write</p><div class="panel"><pre><code></code></pre></div><div class="sp-result"></div>';
     var code = out.querySelector('code'), result = out.querySelector('.sp-result');
     var i = 0, text = item.sql;
     (function type() {

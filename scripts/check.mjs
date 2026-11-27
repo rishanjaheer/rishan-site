@@ -188,6 +188,7 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   await page.goto(`${BASE}/projects/schemapilot/?splash=0`);
   await page.getByRole('button', { name: 'Average price by size' }).click();
   await sleep(2500);
+  check('SchemaPilot: no free-text box', await page.locator('.stage input').count() === 0);
   check('SchemaPilot: answers a question', (await page.locator('.sp-result td').first().textContent()) === 'S');
   await page.getByRole('button', { name: 'Delete every order' }).click();
   const blocked = await page.waitForFunction(() => /Blocked/.test(document.querySelector('.sp-result')?.textContent || ''), null, { timeout: 5000 }).then(() => true, () => false);
