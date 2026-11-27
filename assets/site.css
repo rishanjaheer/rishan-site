@@ -378,7 +378,8 @@ html.lenis, html.lenis body { height: auto; }
 .sp-data { display: grid; gap: 0.6rem; }
 .sp-file { font-weight: 500; }
 .sp-preview table { font-size: 0.8125rem; }
-.sp-ask { display: grid; gap: 1rem; }
+.sp-ask { display: grid; gap: 1rem; align-content: start; }
+.sp .chips { align-items: flex-start; align-content: flex-start; }
 .sp-form { display: grid; gap: 0.5rem; }
 .sp-input { display: flex; gap: 0.5rem; }
 .sp-input input {

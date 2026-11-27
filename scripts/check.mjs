@@ -186,8 +186,12 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
 {
   const { ctx, page } = await newPage();
   await page.goto(`${BASE}/projects/schemapilot/?splash=0`);
+  const chipH = () => page.locator('.sp .chips button').first().evaluate(e => e.getBoundingClientRect().height);
+  const before = await chipH();
   await page.getByRole('button', { name: 'Average price by size' }).click();
-  await sleep(2500);
+  await sleep(120);
+  check('SchemaPilot: buttons keep their size while SQL types', Math.abs((await chipH()) - before) < 0.5);
+  await sleep(2400);
   check('SchemaPilot: no free-text box', await page.locator('.stage input').count() === 0);
   check('SchemaPilot: answers a question', (await page.locator('.sp-result td').first().textContent()) === 'S');
   await page.getByRole('button', { name: 'Delete every order' }).click();
