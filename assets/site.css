@@ -143,7 +143,7 @@ main { flex: 1; }
   line-height: var(--h); text-align: center;
   perspective: 6em;
 }
-.flip .card.wide { min-width: 1.7em; font-size: 0.82em; --h: 1.768em; }
+.flip .card.ampm { min-width: 1.7em; font-size: 0.82em; --h: 1.768em; }
 .flip .card[hidden] { display: none; }
 .flip .half, .flip .leaf {
   position: absolute; left: 0; right: 0; height: calc(50% - 0.5px);

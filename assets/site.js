@@ -47,7 +47,7 @@
   // falls away, then the new bottom swings down onto it.
   function makeCard(wide) {
     var card = document.createElement('span');
-    card.className = 'card' + (wide ? ' wide' : '');
+    card.className = 'card' + (wide ? ' ampm' : '');
     card.innerHTML = '<span class="half top"><span></span></span><span class="half bottom"><span></span></span>' +
       '<span class="leaf front"><span></span></span><span class="leaf back"><span></span></span>';
     card._v = null;
