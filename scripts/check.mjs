@@ -45,8 +45,9 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
 // 1. The clock turns on the minute, with no delay.
 {
   const { ctx, page } = await newPage();
-  await page.clock.install({ time: new Date('2026-11-27T15:44:58.000-05:00') });
+  await page.clock.install({ time: new Date('2026-11-27T15:44:30.000-05:00') });
   await page.goto(`${BASE}/?splash=0`);
+  await page.clock.pauseAt(new Date('2026-11-27T15:44:58.000-05:00'));
   const before = await clockText(page);
   await page.clock.runFor(1100);              // 15:44:59.1
   const still = await clockText(page);
@@ -72,7 +73,7 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
 {
   const { ctx, page } = await newPage();
   await page.goto(`${BASE}/`);
-  const frames = [150, 700, 1500, 2000, 2400, 3200];
+  const frames = [300, 900, 1500, 2100, 2500, 2800, 3600];
   let t0 = Date.now(), shown = false;
   for (const [i, at] of frames.entries()) {
     await sleep(Math.max(0, at - (Date.now() - t0)));
@@ -80,10 +81,12 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
     if (!quick) await page.screenshot({ path: join(OUT, `splash-${String(at).padStart(4, '0')}ms.png`) });
   }
   const gone = !(await page.evaluate(() => document.documentElement.classList.contains('splash')));
-  const splashTime = await page.locator('[data-clock-short]').textContent();
   check('splash shows on a fresh visit', shown);
-  check('splash shows the real time', /^\d{1,2}:\d{2}$/.test(splashTime), splashTime);
-  check('splash is gone within 3.2s', gone);
+  check('splash shows the logo', await page.locator('.curtain .splash-mark').count() === 1);
+  const logoOpacity = await page.locator('.logo').evaluate(el => getComputedStyle(el).opacity);
+  check('header logo is there once the splash lands', logoOpacity === '1', logoOpacity);
+  check('splash is gone within 3.6s', gone);
+  await sleep(900); // let the entrance finish settling
   const opacity = await page.locator('h1').evaluate(el => getComputedStyle(el).opacity);
   check('content is visible after splash', opacity === '1', opacity);
 
@@ -100,6 +103,18 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   await sleep(300);
   const onReload = await page.evaluate(() => document.documentElement.classList.contains('splash'));
   check('splash shows on reload', onReload);
+  // 4b. Clicking the logo plays it again, like a first visit.
+  await sleep(3800);
+  await page.click('.logo');
+  await page.waitForURL(u => !u.pathname.includes('projects'));
+  await sleep(300);
+  const onLogo = await page.evaluate(() => document.documentElement.classList.contains('splash'));
+  check('clicking the logo replays the splash', onLogo);
+  await sleep(3800);
+  await page.click('.site-head a[href="projects/"]');
+  await page.waitForURL('**/projects/');
+  await sleep(300);
+  check('...but only that once', !(await page.evaluate(() => document.documentElement.classList.contains('splash'))));
   check('no script errors', page.errors.length === 0, page.errors.join(' | '));
   await ctx.close();
 }
@@ -146,6 +161,18 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   await sleep(2500);
   const s2 = await page.evaluate(() => ({ ...window.__earth }));
   check('globe: scrolling up turns it counter-clockwise', s2.angle > s1.angle + 0.5, `${s1.angle.toFixed(2)} → ${s2.angle.toFixed(2)}`);
+  // the magnet: bring the cursor near and the globe is drawn toward it
+  const box = await page.locator('.globe canvas').boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.mouse.move(cx - 160, cy + 60, { steps: 8 });
+  await sleep(1500);
+  const pulled = await page.evaluate(() => ({ ox: window.__earth.ox, oy: window.__earth.oy }));
+  check('globe: drawn toward a nearby cursor', pulled.ox < -15 && pulled.oy > 3, `${pulled.ox.toFixed(1)}, ${pulled.oy.toFixed(1)}px`);
+  if (!quick) await page.screenshot({ path: join(OUT, 'globe-magnet.png') });
+  await page.mouse.move(300, 450, { steps: 8 });
+  await sleep(2500);
+  const freed = await page.evaluate(() => Math.hypot(window.__earth.ox, window.__earth.oy));
+  check('globe: lets go when the cursor leaves', freed < 1, `${freed.toFixed(2)}px`);
   check('globe: no script errors', page.errors.length === 0, page.errors.join(' | '));
   await ctx.close();
   const phone = await newPage({ viewport: { width: 390, height: 844 } });
