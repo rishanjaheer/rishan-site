@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SchemaPilot · Rishan Jaheer</title>
+  <meta name="description" content="Ask your own data questions in plain English, all on your own computer.">
+  <meta name="theme-color" content="rgb(245 243 233)">
+  <script src="../../assets/sky.js"></script>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=melodrama@400,500&display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=synonym@400,500&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+  <div class="curtain" aria-hidden="true"><svg class="splash-mark" viewBox="0 0 32 32" focusable="false"><circle class="orbit" cx="16" cy="16" r="11.5" pathLength="1" transform="rotate(-90 16 16)"/><g class="sun-arm"><circle class="sun" cx="16" cy="4.5" r="3.6"/></g></svg></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head frame">
+    <a class="logo" href="../../" aria-label="Rishan Jaheer, home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="orbit" cx="16" cy="16" r="11.5"/><g class="sun-arm"><circle class="sun" cx="16" cy="4.5" r="3.6"/></g></svg>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="clock" title="The time in Atlanta, which sets this page’s colour"><span class="flip" aria-hidden="true"></span><span class="clock-text" data-clock>12:00 pm</span><span class="wide muted"> in Atlanta</span></li>
+        <li><a href="../../projects/" aria-current="page">Projects</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="frame">
+    <section class="page-title" aria-labelledby="title">
+      <h1 id="title" class="display" data-rise>SchemaPilot</h1>
+      <p class="lead" data-rise>Ask your own spreadsheets and databases questions in plain English. A small model on your computer writes the SQL, and nothing it writes can change your data.</p>
+      <p class="facts" data-rise><span class="num">2026</span> · Python, Ollama, SQLite</p>
+    </section>
+
+    <section class="stage-wrap" aria-label="Live demo" data-rise>
+      <div class="stage" data-ui data-demo="schemapilot"></div>
+    </section>
+
+    <nav class="next" aria-label="Next project" data-rise>
+      <a href="../cascade/"><span class="muted">Next</span> <span class="next-name">Cascade</span></a>
+    </nav>
+  </main>
+
+  <div class="globe" aria-hidden="true"><span class="thread"></span><canvas></canvas></div>
+
+  <footer class="site-foot frame">
+    <p>© 2026</p>
+    <p><a href="mailto:rjaheer3@gatech.edu">rjaheer3@gatech.edu</a></p>
+  </footer>
+
+  <script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js" defer></script>
+  <script src="../../assets/site.js" defer></script>
+  <script type="module" src="../../assets/earth.js"></script>
+  <script src="../../assets/demos/schemapilot.js" defer></script>
+</body>
+</html>
