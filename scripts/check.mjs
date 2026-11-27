@@ -182,6 +182,27 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   await phone.ctx.close();
 }
 
+// 6b. The demos respond.
+{
+  const { ctx, page } = await newPage();
+  await page.goto(`${BASE}/projects/schemapilot/?splash=0`);
+  await page.getByRole('button', { name: 'Average price by size' }).click();
+  await sleep(2500);
+  check('SchemaPilot: answers a question', (await page.locator('.sp-result td').first().textContent()) === 'S');
+  await page.getByRole('button', { name: 'Delete every order' }).click();
+  const blocked = await page.waitForFunction(() => /Blocked/.test(document.querySelector('.sp-result')?.textContent || ''), null, { timeout: 5000 }).then(() => true, () => false);
+  check('SchemaPilot: blocks a write', blocked);
+  await page.goto(`${BASE}/projects/cascade/?splash=0`);
+  await page.locator('#cc-t').fill('0.3');
+  check('Cascade: slider routes answers', /5 of 10.*4 of 4/.test(await page.locator('.cc-sum').textContent()), await page.locator('.cc-sum').textContent());
+  await page.goto(`${BASE}/projects/gt-rmp/?splash=0`);
+  await page.locator('.stage').scrollIntoViewIfNeeded();
+  await sleep(2500);
+  check('GT RMP: ratings appear', await page.locator('.rmp.on').count() === 1);
+  check('demos: no script errors', page.errors.length === 0, page.errors.join(' | '));
+  await ctx.close();
+}
+
 // 6. Without JavaScript the page is complete.
 {
   const { ctx, page } = await newPage({ javaScriptEnabled: false });
@@ -196,7 +217,7 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
 // 7. Layout at every width and several times of day.
 const widths = [[1440, 900, 'desktop'], [768, 1024, 'tablet'], [390, 844, 'mobile']];
 const times = quick ? ['13:00'] : ['03:40', '07:20', '13:00', '18:20', '20:10'];
-for (const path of ['/', '/projects/']) {
+for (const path of ['/', '/projects/', '/projects/schemapilot/', '/projects/cascade/', '/projects/gt-rmp/']) {
   for (const [w, h, name] of widths) {
     const { ctx, page } = await newPage({ viewport: { width: w, height: h } });
     for (const t of times) {
@@ -210,7 +231,7 @@ for (const path of ['/', '/projects/']) {
       });
       if (t === times[0]) check(`${path} ${name}: header items don't collide`, headOk);
       if (!quick) {
-        const slug = `${path === '/' ? 'home' : 'projects'}-${name}-${t.replace(':', '')}`;
+        const slug = `${path === '/' ? 'home' : path.split('/').filter(Boolean).join('-')}-${name}-${t.replace(':', '')}`;
         await page.screenshot({ path: join(OUT, `${slug}-fold.png`) });
         if (t === '13:00') await page.screenshot({ path: join(OUT, `${slug}-full.png`), fullPage: true });
       }
