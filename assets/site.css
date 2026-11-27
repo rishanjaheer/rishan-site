@@ -19,14 +19,14 @@
 
   /* five sizes, no more */
   --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --step-head: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-  --step-display: clamp(3.25rem, 1.6rem + 6vw, 6.5rem);
+  --step-body: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  --step-lead: clamp(1.25rem, 1rem + 0.95vw, 1.875rem);
+  --step-head: clamp(1.5rem, 1.15rem + 1.3vw, 2.375rem);
+  --step-display: clamp(3.25rem, 1.4rem + 6.6vw, 7.5rem);
 
   --margin: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
-  --frame: min(100% - 2 * var(--margin), 52.5rem);
-  --measure: 35rem;
+  --frame: min(100% - 2 * var(--margin), 60rem);
+  --measure: 38rem;
   --section-gap: clamp(6rem, 4rem + 8vw, 10rem);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -81,10 +81,10 @@ a:active { opacity: 0.7; }
 .out::after { content: '\2009\2197'; font-size: 0.85em; }
 
 .skip {
-  position: absolute; left: var(--margin); top: -4rem; z-index: 10;
+  position: absolute; left: var(--margin); top: 1rem; z-index: 10;
   background: var(--ink); color: var(--ground); padding: 0.5rem 0.875rem; text-decoration: none;
 }
-.skip:focus { top: 1rem; }
+.skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; padding: 0; }
 
 /* ---------- frame ---------- */
 .frame { width: var(--frame); margin-inline: auto; }
@@ -133,7 +133,7 @@ main { flex: 1; }
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
   gap: 1.5rem;
   align-items: baseline;
-  padding-block: 0.7rem;
+  padding-block: 0.85rem;
   text-decoration: none;
   transition: color 220ms ease;
 }
