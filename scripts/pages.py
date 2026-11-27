@@ -40,7 +40,7 @@ def head(title, desc, r):
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=melodrama@400,500&display=swap">
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=synonym@400,500&display=swap">
   <link rel="stylesheet" href="{r}assets/site.css">
-  <link rel="icon" href="{r}assets/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="{r}assets/favicon-hook.svg" type="image/svg+xml">
   <script type="importmap">{{"imports": {{"three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}}}</script>
 </head>
 <body>
