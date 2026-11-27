@@ -14,8 +14,8 @@
   --muted: rgb(111 108 95);
   --accent: rgb(32 113 155);
 
-  --face-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  --face-text: 'Clash Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --face-display: 'Melodrama', 'Iowan Old Style', Georgia, serif;
+  --face-text: 'Synonym', ui-sans-serif, system-ui, sans-serif;
 
   /* five sizes, no more */
   --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
@@ -172,7 +172,7 @@ main { flex: 1; }
 .globe canvas { position: absolute; left: 0; top: 0; display: block; }
 .globe .thread {
   position: absolute; left: 50%; bottom: 100%; width: 1px; height: 100vh;
-  background: var(--muted); opacity: 0.35; transform-origin: bottom;
+  background: var(--muted); opacity: 0.35; transform-origin: 50% 100%;
 }
 @media (max-width: 30rem) {
   .clock .wide { display: none; }
@@ -242,38 +242,36 @@ main { flex: 1; }
 }
 
 /* ---------- splash ---------- */
-/* Only ever shown when sky.js has marked a fresh visit or a reload. The time
-   rises out of a mask, holds, and the whole curtain lifts off the page. */
+/* Only on a fresh visit, a reload or a click on the logo. The orbit draws
+   itself, the sun travels round to the hour it is in Atlanta, and the mark
+   flies into its place in the corner as the curtain clears. */
 .curtain { display: none; }
 html.splash { overflow: hidden; }
 html.splash .curtain {
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center;
-  background: var(--ground);
+  background-color: var(--ground);
   color: var(--ink);
   /* failsafe: never cover the page for long, even if script fails */
-  animation: splash-failsafe 0s 5s forwards;
+  animation: splash-failsafe 0s 6s forwards;
 }
-.splash-time {
-  font-family: var(--face-display);
-  font-optical-sizing: auto;
-  font-size: clamp(4.5rem, 2.5rem + 10vw, 12rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  font-variant-numeric: lining-nums;
+html.splash .logo { opacity: 0; }
+.splash-mark { width: clamp(5rem, 4rem + 4vw, 7.5rem); height: auto; aspect-ratio: 1; overflow: visible; }
+.splash-mark .orbit { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 1 1.01; stroke-dashoffset: 1; }
+html.splash-out .splash-mark .orbit { stroke-dasharray: none; }
+.splash-mark .sun {
+  fill: currentColor; stroke: var(--ground); stroke-width: 2.5; paint-order: stroke;
+  transform-box: fill-box; transform-origin: center; transform: scale(0);
 }
-.splash-line { display: block; overflow: hidden; padding: 0.04em 0.06em 0.1em; }
-.splash-line > span { display: block; transform: translateY(110%); }
-html.splash-in .splash-line > span { transform: none; transition: transform var(--t-splash) var(--ease-out); }
-html.splash-out .curtain {
-  opacity: 0;
-  transition: opacity var(--t-curtain) var(--ease-out) 280ms;
+.splash-mark .sun-arm { transform-origin: 16px 16px; transform: rotate(0deg); }
+html.splash-in .splash-mark .orbit { stroke-dashoffset: 0; transition: stroke-dashoffset 1000ms var(--ease-out); }
+html.splash-in .splash-mark .sun { transform: scale(1); transition: transform 500ms var(--ease-out) 450ms; }
+html.splash-in .splash-mark .sun-arm {
+  transform: rotate(var(--sun-to, 360deg));
+  transition: transform 1200ms cubic-bezier(0.65, 0, 0.35, 1) 650ms;
 }
-html.splash-out .splash-line > span {
-  transform: translateY(-110%);
-  transition: transform 850ms var(--ease-curtain);
-}
+html.splash-out .splash-mark { transform: var(--fly, none); transition: transform 900ms var(--ease-curtain); }
+html.splash-out .curtain { background-color: transparent; transition: background-color 650ms var(--ease-out) 480ms; }
 @keyframes splash-failsafe { to { visibility: hidden; } }
 
 /* ---------- motion ---------- */
@@ -283,8 +281,6 @@ html.splash-out .splash-line > span {
   --t-quick: 320ms;
   --t-slow: 700ms;
   --t-rise: 1300ms;
-  --t-splash: 1100ms;
-  --t-curtain: 1100ms;
 }
 /* Entrances only run when script has marked the page ready, so content
    is never hidden without JavaScript. */
