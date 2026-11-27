@@ -185,6 +185,18 @@ async function main() {
   let angle = BASE - scrollY * TURN, y = L ? L.top + (L.bottom - L.top) * progress() : 0;
   const state = window.__earth = { angle, y, target: angle, glass, land, landFront, render: () => { dirty = true; } };
 
+  // The magnet: when the cursor comes near, the globe is drawn toward it on
+  // a soft spring, swinging on its thread, and lets go when the cursor leaves.
+  const PULL_R = 300, PULL = 0.34, PULL_MAX = 52;
+  const thread = wrap.querySelector('.thread');
+  let mx = null, my = null, ox = 0, oy = 0, vx = 0, vy = 0;
+  if (!still) {
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; }
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => { mx = my = null; });
+  }
+
   function frame() {
     requestAnimationFrame(frame);
     if (!L) return;
@@ -194,13 +206,37 @@ async function main() {
     if (Math.abs(dA) > 1e-4 || Math.abs(dY) > 0.05) {
       angle += dA * EASE; y += dY * EASE; dirty = true;
     }
+
+    let tx = 0, ty = 0;
+    if (mx !== null) {
+      const dx = mx - (L.x + L.size / 2), dy = my - (y + L.size / 2);
+      const d = Math.hypot(dx, dy);
+      if (d < PULL_R) {
+        const k = PULL * Math.pow(1 - d / PULL_R, 0.8);
+        tx = dx * k; ty = dy * k;
+        const len = Math.hypot(tx, ty);
+        if (len > PULL_MAX) { tx *= PULL_MAX / len; ty *= PULL_MAX / len; }
+      }
+    }
+    vx = (vx + (tx - ox) * 0.07) * 0.8;
+    vy = (vy + (ty - oy) * 0.07) * 0.8;
+    if (Math.abs(vx) + Math.abs(vy) + Math.abs(tx - ox) + Math.abs(ty - oy) > 0.02) {
+      ox += vx; oy += vy; dirty = true;
+    }
+
     if (!dirty) return;
     dirty = false;
     spin.rotation.y = angle;
+    tilt.rotation.z = TILT - ox * 0.006;          // leans into the pull
+    tilt.rotation.x = oy * 0.006;
     if (shaded === null || Math.abs(shaded - angle) > 0.002) { shadeLand(angle); shaded = angle; }
-    wrap.style.transform = `translate3d(${L.x}px, ${y.toFixed(2)}px, 0)`;
+    const gy = y + oy;
+    wrap.style.transform = `translate3d(${(L.x + ox).toFixed(2)}px, ${gy.toFixed(2)}px, 0)`;
+    // keep the thread tied to the top of the window as the globe swings
+    thread.style.height = Math.hypot(gy, ox).toFixed(1) + 'px';
+    thread.style.transform = `rotate(${(-Math.atan2(ox, gy) * 180 / Math.PI).toFixed(3)}deg)`;
     renderer.render(scene, camera);
-    state.angle = angle; state.y = y; state.target = tA;
+    state.angle = angle; state.y = y; state.target = tA; state.ox = ox; state.oy = oy;
   }
   frame();
 
