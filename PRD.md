@@ -33,7 +33,7 @@ It is not a full website. It's a few quiet pages of text.
 | --- | --- |
 | **Home** `/` | Name (h1), one line: "CS at Georgia Tech.", a short intro, the live time line, and two short lists: Projects (3–4) and Experience (4), one line each. The links are email, GitHub, LinkedIn, X and Instagram. |
 | **Projects** `/projects/` | Each project as a short paragraph: what it is, why, what it's made with, year and link. |
-| **About** `/about/` | A short first-person letter: studies, what draws them, past work in prose, and how to reach him. |
+| **About** `/about/` | A short first-person letter: studies, what draws them, past work in prose, and how to reach them. |
 
 Nav: the name at left, then Projects, About. Writing is dropped because there are no posts planned.
 
