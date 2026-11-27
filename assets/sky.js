@@ -171,11 +171,41 @@
     root.style.colorScheme = p.dark ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', toCss(p.ground));
+    var text = label(t);
     var clocks = document.querySelectorAll('[data-clock]');
-    for (var i = 0; i < clocks.length; i++) clocks[i].textContent = label(t);
-    var phases = document.querySelectorAll('[data-phase]');
-    for (var j = 0; j < phases.length; j++) phases[j].textContent = p.name;
+    for (var i = 0; i < clocks.length; i++) {
+      if (clocks[i].textContent !== text) clocks[i].textContent = text;
+    }
+    var hm = text.split(' ')[0];
+    var shorts = document.querySelectorAll('[data-clock-short]');
+    for (var j = 0; j < shorts.length; j++) shorts[j].textContent = hm;
     root.setAttribute('data-sky', p.dark ? 'dark' : 'light');
+  }
+
+  // Tick exactly on the minute: wait until the next whole minute of the
+  // system clock (time zones are whole minutes apart, so Atlanta's minute
+  // turns at the same instant), then repeat.
+  var timer = null;
+  function tick() {
+    clearTimeout(timer);
+    apply();
+    timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 5);
+  }
+
+  // Show the splash on a fresh visit or a reload, never when moving between
+  // pages of the site. ?splash=1 / ?splash=0 force it for testing.
+  function wantsSplash() {
+    var q = new URLSearchParams(location.search).get('splash');
+    if (q === '1') return true;
+    if (q === '0') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var type = nav ? nav.type : 'navigate';
+    if (type === 'reload') return true;
+    if (type === 'back_forward') return false;
+    try {
+      return !document.referrer || new URL(document.referrer).origin !== location.origin;
+    } catch (e) { return true; }
   }
 
   var api = {
@@ -185,12 +215,18 @@
   globalThis.Sky = api;
 
   if (typeof document !== 'undefined') {
-    document.documentElement.classList.add('js');
+    var root = document.documentElement;
+    root.classList.add('js');
+    if (wantsSplash()) root.classList.add('splash');
     apply();
     // Colours cross-fade only once the page is up, so a first visit at night
     // never flashes the fallback palette.
-    setTimeout(function () { document.documentElement.classList.add('ticking'); }, 400);
-    document.addEventListener('DOMContentLoaded', apply);
-    setInterval(apply, 20000);
+    setTimeout(function () { root.classList.add('ticking'); }, 400);
+    document.addEventListener('DOMContentLoaded', tick);
+    // Background tabs throttle timers; re-sync the moment the tab is seen.
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') tick();
+    });
+    window.addEventListener('pageshow', tick);
   }
 })();
