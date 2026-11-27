@@ -20,6 +20,9 @@
   "private": "true",
   "type": "module",
   "devDependencies": {
-    "playwright": "^1.65.1"
+    "d3-geo": "^3.1.2",
+    "playwright": "^1.65.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }
