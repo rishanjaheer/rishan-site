@@ -117,9 +117,63 @@ main { flex: 1; }
 .small { font-size: var(--step-small); }
 .num { font-variant-numeric: tabular-nums; }
 
-/* ---------- header clock ---------- */
-.site-head nav ul { align-items: baseline; }
-.clock { font-variant-numeric: tabular-nums; }
+/* ---------- logo: an orbit whose sun keeps Atlanta's time ---------- */
+.site-head { align-items: center; }
+.logo { display: block; width: 2rem; height: 2rem; color: var(--ink); margin-left: -0.15rem; }
+.logo .mark { display: block; width: 100%; height: 100%; overflow: visible; }
+.logo .orbit { fill: none; stroke: currentColor; stroke-width: 2.25; }
+.logo .sun { fill: currentColor; stroke: var(--ground); stroke-width: 2.5; paint-order: stroke; }
+.logo .sun-arm {
+  transform-origin: 16px 16px; transform: rotate(var(--sun, 0deg));
+  transition: transform var(--t-slow) var(--ease-out);
+}
+.logo:hover .sun-arm { transform: rotate(calc(var(--sun, 0deg) + 360deg)); transition-duration: 1400ms; }
+
+/* ---------- header clock: split-flap ---------- */
+.site-head nav ul { align-items: center; }
+.clock { display: flex; align-items: center; gap: 0.5em; font-variant-numeric: tabular-nums; }
+.js .clock-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.flip { display: none; }
+.js .flip { display: inline-flex; align-items: center; gap: 0.12em; font-weight: 500; }
+.flip .colon { padding-inline: 0.04em; color: var(--muted); }
+.flip .card {
+  --h: 1.45em;
+  position: relative; display: inline-block;
+  min-width: 0.78em; height: var(--h); padding-inline: 0.12em;
+  line-height: var(--h); text-align: center;
+  perspective: 6em;
+}
+.flip .card.wide { min-width: 1.7em; font-size: 0.82em; --h: 1.768em; }
+.flip .card[hidden] { display: none; }
+.flip .half, .flip .leaf {
+  position: absolute; left: 0; right: 0; height: calc(50% - 0.5px);
+  overflow: hidden; background: var(--surface); color: var(--ink);
+  backface-visibility: hidden;
+}
+.flip .half > span, .flip .leaf > span { display: block; height: var(--h); line-height: var(--h); }
+.flip .top, .flip .leaf.front { top: 0; border-radius: 0.16em 0.16em 0 0; transform-origin: 50% 100%; }
+.flip .bottom, .flip .leaf.back { bottom: 0; border-radius: 0 0 0.16em 0.16em; transform-origin: 50% 0; }
+.flip .bottom > span, .flip .leaf.back > span { transform: translateY(calc(-50% - 0.5px)); }
+.flip .leaf { visibility: hidden; }
+.flip .card.flipping .leaf { visibility: visible; }
+.flip .card.flipping .leaf.front { animation: flap-down 260ms cubic-bezier(0.55, 0, 0.75, 0.2) both; }
+.flip .card.flipping .leaf.back { animation: flap-up 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 260ms both; }
+@keyframes flap-down { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
+@keyframes flap-up { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+
+/* ---------- the glass earth, in the right-hand margin ---------- */
+.globe { display: none; }
+.globe.on {
+  display: block; position: fixed; z-index: 5; top: 0; left: 0;
+  pointer-events: none;
+  opacity: 0; transition: opacity 1200ms var(--ease-out);
+}
+.globe.on.shown { opacity: 1; }
+.globe canvas { position: absolute; left: 0; top: 0; display: block; }
+.globe .thread {
+  position: absolute; left: 50%; bottom: 100%; width: 1px; height: 100vh;
+  background: var(--muted); opacity: 0.35; transform-origin: bottom;
+}
 @media (max-width: 30rem) {
   .clock .wide { display: none; }
   .links .out::after { content: none; }
@@ -253,6 +307,8 @@ html.splash-out .splash-line > span {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   a, .ledger .row { transition: none; }
   .ledger a.row:hover { transform: none; }
+  .flip .card.flipping .leaf { animation: none; visibility: hidden; }
+  .logo .sun-arm { transition: none; }
 }
 
 html.lenis, html.lenis body { height: auto; }
