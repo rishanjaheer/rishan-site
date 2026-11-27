@@ -55,6 +55,14 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   check('clock shows the time on load', before === '3:44 pm', before);
   check('clock holds until the minute', still === '3:44 pm', still);
   check('clock turns within 0.1s of the minute', after === '3:45 pm', after);
+  const cards = () => page.locator('.flip .card').evaluateAll(cs => cs.filter(c => !c.hidden).map(c => ({
+    top: c.querySelector('.top span').textContent, bottom: c.querySelector('.bottom span').textContent, flipping: c.classList.contains('flipping') })));
+  const mid = await cards();
+  check('flip clock: new digit on top, mid-flip', mid[2].top === '5' && mid[2].bottom === '4' && mid[2].flipping, JSON.stringify(mid[2]));
+  check('flip clock: unchanged cards stay still', !mid[0].flipping && !mid[1].flipping && !mid[3].flipping);
+  await page.clock.runFor(800);
+  const end = await cards();
+  check('flip clock: settles on the new time', end.map(c => c.top).join('') === '345pm' && end.every(c => c.top === c.bottom && !c.flipping), end.map(c => c.top).join(''));
   await page.clock.runFor(60_000);
   check('clock keeps ticking', (await clockText(page)) === '3:46 pm', await clockText(page));
   await ctx.close();
@@ -106,6 +114,45 @@ const clockText = page => page.locator('.site-head [data-clock]').textContent();
   check('reduced motion: no splash', !splash);
   check('reduced motion: content visible immediately', opacity === '1', opacity);
   await ctx.close();
+}
+
+// 6a. Logo, links and the glass earth.
+{
+  const { ctx, page } = await newPage();
+  await page.goto(`${BASE}/?splash=0&t=13:00`);
+  await sleep(1500);
+  const sun = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sun').trim());
+  check('logo: sun sits at the hour (13:00 → 15deg)', sun === '15.00deg', sun);
+  check('logo: has an accessible name', (await page.locator('.logo').getAttribute('aria-label')) === 'Rishan Jaheer, home');
+  for (const path of ['/', '/projects/']) {
+    await page.goto(`${BASE}${path}?splash=0`);
+    const bad = await page.evaluate(() => [...document.querySelectorAll('a[href^="http"]')]
+      .filter(a => a.target !== '_blank' || !/noopener/.test(a.rel)).map(a => a.href));
+    check(`${path}: external links open in a new tab`, bad.length === 0, bad.join(' '));
+  }
+  // the globe: on, turning clockwise as you scroll down, back as you scroll up
+  await page.goto(`${BASE}/projects/?splash=0&t=13:00`);
+  await page.waitForFunction(() => window.__earth && document.querySelector('.globe.on.shown'), null, { timeout: 15000 });
+  await sleep(1200);
+  const s0 = await page.evaluate(() => ({ ...window.__earth }));
+  await page.mouse.move(700, 450);
+  await page.mouse.wheel(0, 900);
+  await sleep(2500);
+  const s1 = await page.evaluate(() => ({ ...window.__earth, scroll: scrollY }));
+  check('globe: scrolling down turns it clockwise', s1.angle < s0.angle - 0.5, `${s0.angle.toFixed(2)} → ${s1.angle.toFixed(2)}`);
+  check('globe: it travels down as you scroll', s1.y > s0.y + 20, `${s0.y.toFixed(0)}px → ${s1.y.toFixed(0)}px`);
+  if (!quick) await page.screenshot({ path: join(OUT, 'globe-scrolled.png') });
+  await page.mouse.wheel(0, -900);
+  await sleep(2500);
+  const s2 = await page.evaluate(() => ({ ...window.__earth }));
+  check('globe: scrolling up turns it counter-clockwise', s2.angle > s1.angle + 0.5, `${s1.angle.toFixed(2)} → ${s2.angle.toFixed(2)}`);
+  check('globe: no script errors', page.errors.length === 0, page.errors.join(' | '));
+  await ctx.close();
+  const phone = await newPage({ viewport: { width: 390, height: 844 } });
+  await phone.page.goto(`${BASE}/?splash=0`);
+  await sleep(1500);
+  check('globe: hidden on a phone, where there is no margin', !(await phone.page.locator('.globe').isVisible()));
+  await phone.ctx.close();
 }
 
 // 6. Without JavaScript the page is complete.
